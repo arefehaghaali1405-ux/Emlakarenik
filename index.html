@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سفر در باغ گردو: املای کار نیک | طراح: عارفه آقاعلی</title>
+  <!-- Google Font: Vazirmatn -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    input {
+      user-select: text;
+    }
+    body {
+      font-family: 'Vazirmatn', sans-serif;
+      background: linear-gradient(180deg, #b3e5fc 0%, #e1f5fe 38%, #dcedc8 72%, #81c784 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 64px;
+    }
+
+    /* Ambient leaves */
+    .leaf-particle {
+      position: fixed;
+      top: -40px;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.72;
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0.85; }
+      50% { transform: translateY(50vh) translateX(30px) rotate(180deg); opacity: 0.75; }
+      100% { transform: translateY(108vh) translateX(-25px) rotate(360deg); opacity: 0; }
+    }
+
+    /* Clouds */
+    .cloud {
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.7;
+      animation: drift linear infinite;
+    }
+    @keyframes drift {
+      from { transform: translateX(-180px); }
+      to { transform: translateX(calc(100vw + 180px)); }
+    }
+
+    /* 3D Tactile Buttons */
+    .game-btn {
+      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.16), 0 8px 16px rgba(0, 0, 0, 0.08);
+    }
+    .game-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.03);
+    }
+    .game-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.16);
+    }
+
+    /* Soft Wood/Cream Card */
+    .garden-card {
+      background: rgba(255, 253, 245, 0.96);
+      backdrop-filter: blur(8px);
+      border: 3px solid #8d6e63;
+      box-shadow: 0 14px 32px rgba(46, 125, 50, 0.16), inset 0 2px 0 rgba(255,255,255,0.9);
+    }
+
+    /* Animations */
+    @keyframes popIn {
+      0% { transform: scale(0.9); opacity: 0; }
+      75% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.32s ease-out forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-shake {
+      animation: shake 0.38s ease-in-out;
+    }
+
+    /* Detective sentence words */
+    .sentence-word {
+      display: inline-block;
+      padding: 4px 10px;
+      margin: 4px 2px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: 2px solid transparent;
+    }
+    .sentence-word:hover {
+      background: #fff8e1;
+      border-color: #ffb300;
+      transform: translateY(-2px);
+    }
+    .sentence-word.wrong-found {
+      background: #ffebee;
+      border-color: #e53935;
+      color: #c62828;
+      text-decoration: line-through;
+    }
+
+    /* Confetti canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Print styling for certificate */
+    @media print {
+      header, footer, #ambient-layer, #confetti-canvas, .no-print {
+        display: none !important;
+      }
+      body {
+        background: #fff !important;
+        padding: 0 !important;
+      }
+      .garden-card {
+        box-shadow: none !important;
+        border: 3px solid #2e7d32 !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-stone-800 flex flex-col min-h-screen">
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Ambient Nature Background -->
+  <div id="ambient-layer" aria-hidden="true">
+    <svg class="fixed top-4 left-4 w-20 h-20 md:w-24 md:h-24 pointer-events-none z-0 opacity-90" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="24" fill="#FFD54F" />
+      <g stroke="#FFB300" stroke-width="4" stroke-linecap="round">
+        <line x1="50" y1="8" x2="50" y2="18" />
+        <line x1="50" y1="82" x2="50" y2="92" />
+        <line x1="8" y1="50" x2="18" y2="50" />
+        <line x1="82" y1="50" x2="92" y2="50" />
+        <line x1="20" y1="20" x2="27" y2="27" />
+        <line x1="73" y1="73" x2="80" y2="80" />
+        <line x1="80" y1="20" x2="73" y2="27" />
+        <line x1="27" y1="73" x2="20" y2="80" />
+      </g>
+    </svg>
+
+    <svg class="cloud top-12 w-32 h-16" style="animation-duration: 40s; animation-delay: -6s;" viewBox="0 0 120 60">
+      <path d="M25,45 Q10,45 10,32 Q10,20 25,20 Q30,8 48,10 Q62,2 75,14 Q95,12 100,26 Q112,28 110,40 Q108,45 95,45 Z" fill="#FFFFFF" />
+    </svg>
+    <svg class="cloud top-28 w-36 h-18" style="animation-duration: 54s; animation-delay: -22s;" viewBox="0 0 120 60">
+      <path d="M25,45 Q10,45 10,32 Q10,20 25,20 Q30,8 48,10 Q62,2 75,14 Q95,12 100,26 Q112,28 110,40 Q108,45 95,45 Z" fill="#FFFFFF" />
+    </svg>
+
+    <svg class="fixed bottom-8 left-0 w-full h-24 md:h-32 pointer-events-none z-0" preserveAspectRatio="none" viewBox="0 0 1440 200">
+      <path fill="#66BB6A" d="M0,120 C240,60 480,170 720,110 C960,50 1200,150 1440,95 L1440,200 L0,200 Z" opacity="0.65" />
+      <path fill="#43A047" d="M0,150 C320,95 600,190 920,130 C1180,85 1320,145 1440,125 L1440,200 L0,200 Z" opacity="0.82" />
+    </svg>
+  </div>
+
+  <!-- Top Header -->
+  <header class="relative z-20 w-full max-w-5xl mx-auto px-3 pt-3 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2 bg-white/90 backdrop-blur px-3 py-1.5 rounded-2xl border-2 border-emerald-600/30 shadow-sm">
+      <span class="text-xl">🌳</span>
+      <span class="font-extrabold text-emerald-900 text-xs sm:text-sm md:text-base">سفر در باغ گردو</span>
+      <span id="header-student-name" class="text-xs font-bold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full hidden"></span>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <span class="hidden md:inline-block bg-emerald-800 text-amber-200 font-bold text-xs px-3 py-1.5 rounded-2xl border border-amber-400/50 shadow-sm">
+        طراح: عارفه آقاعلی
+      </span>
+      <button id="music-toggle" onclick="toggleMusic()" class="game-btn bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold px-3 py-1.5 rounded-2xl text-xs md:text-sm flex items-center gap-1.5 border-2 border-amber-600/40" title="قطع/وصل موسیقی">
+        <span id="music-icon">🔊</span>
+        <span class="hidden sm:inline">موسیقی</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="relative z-10 flex-1 w-full max-w-4xl mx-auto px-3 py-4 flex flex-col items-center justify-center">
+
+    <!-- ==================== SCREEN 1: WELCOME ==================== -->
+    <section id="screen-welcome" class="w-full max-w-xl garden-card rounded-3xl p-5 md:p-8 text-center animate-pop">
+      <div class="w-24 h-24 md:w-28 md:h-28 mx-auto mb-2">
+        <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow">
+          <rect x="48" y="64" width="24" height="46" rx="7" fill="#795548" />
+          <circle cx="60" cy="46" r="32" fill="#2E7D32" />
+          <circle cx="38" cy="54" r="22" fill="#43A047" />
+          <circle cx="82" cy="54" r="22" fill="#388E3C" />
+          <circle cx="48" cy="42" r="5" fill="#FFD54F" />
+          <circle cx="72" cy="40" r="5" fill="#FFB300" />
+          <circle cx="60" cy="58" r="5" fill="#FFCA28" />
+          <ellipse cx="60" cy="110" rx="40" ry="7" fill="#5D4037" opacity="0.25" />
+        </svg>
+      </div>
+
+      <span class="inline-block bg-emerald-100 text-emerald-900 text-xs md:text-sm font-bold px-4 py-1 rounded-full mb-2 border border-emerald-300">
+        فارسی سوم دبستان • درس هفتم: کار نیک
+      </span>
+      <h1 class="text-2xl sm:text-3xl md:text-4xl font-black text-emerald-900 mb-2">
+        سفر در باغ گردو: املای کار نیک
+      </h1>
+      <p class="text-stone-600 text-sm md:text-base mb-5 leading-relaxed">
+        «دیگران کاشتند و ما خوردیم، ما بکاریم و دیگران بخورند.»<br />
+        در ۶ مرحله شاد و پربار (۳۶ چالش املایی) به باغبان پیر کمک کن درختان گردو را بکاری و بزرگ کنی!
+      </p>
+
+      <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 mb-5">
+        <label for="student-name-input" class="block text-right text-sm font-bold text-amber-900 mb-2">
+          ✍️ نام دانش‌آموز عزیز:
+        </label>
+        <input
+          id="student-name-input"
+          type="text"
+          maxlength="36"
+          placeholder="مثلاً: فاطمه رضایی"
+          class="w-full px-4 py-3 rounded-xl border-2 border-amber-400 bg-white text-stone-800 font-bold text-base focus:outline-none focus:ring-4 focus:ring-emerald-300 focus:border-emerald-500 transition text-center"
+        />
+        <p id="name-error" class="text-red-600 text-xs font-bold mt-2 hidden">
+          لطفاً ابتدا نام خودت را بنویس تا وارد باغ گردو شویم!
+        </p>
+      </div>
+
+      <button onclick="startGame()" class="game-btn w-full bg-gradient-to-b from-emerald-500 to-emerald-600 text-white font-black text-lg md:text-xl py-3.5 rounded-2xl border-b-4 border-emerald-800 flex items-center justify-center gap-2">
+        <span>🚀</span>
+        <span>شروع بازی</span>
+      </button>
+
+      <!-- 6 Stages Preview -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-5 text-xs font-bold text-emerald-950">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2">۱. املای درست (۱۰)</div>
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-2">۲. گردوی گمشده (۶)</div>
+        <div class="bg-purple-50 border border-purple-200 rounded-xl p-2">۳. باغ شعرها (۶)</div>
+        <div class="bg-rose-50 border border-rose-200 rounded-xl p-2">۴. کارآگاه املا (۵)</div>
+        <div class="bg-teal-50 border border-teal-200 rounded-xl p-2">۵. مرتب کردن جمله (۵)</div>
+        <div class="bg-sky-50 border border-sky-200 rounded-xl p-2">۶. بافنده کلمات (۴)</div>
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-stone-200 text-xs md:text-sm font-black text-emerald-900">
+        طراح: عارفه آقاعلی
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2: GAMEPLAY ==================== -->
+    <section id="screen-game" class="w-full hidden animate-pop">
+      <!-- HUD Card -->
+      <div class="garden-card rounded-3xl p-3 md:p-4 mb-4">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5">
+            <div id="stage-badge" class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-black text-lg shadow">
+              ۱
+            </div>
+            <div>
+              <div id="stage-title" class="font-black text-emerald-900 text-sm sm:text-base md:text-lg leading-tight"></div>
+              <div id="stage-subtitle" class="text-[11px] sm:text-xs text-stone-600 font-medium"></div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <div class="bg-orange-100 border border-orange-300 text-orange-800 px-2.5 py-1 rounded-xl text-xs md:text-sm font-extrabold flex items-center gap-1" title="پاسخ‌های درست پیاپی">
+              <span>🔥</span>
+              <span id="hud-streak">۰</span>
+            </div>
+            <div class="bg-amber-100 border border-amber-300 text-amber-900 px-2.5 py-1 rounded-xl text-xs md:text-sm font-extrabold flex items-center gap-1">
+              <span>⭐</span>
+              <span id="hud-score">۰</span>
+            </div>
+            <div id="hud-hearts" class="bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-xl text-sm flex items-center gap-0.5">
+              ❤️❤️❤️
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="mt-3 pt-2.5 border-t border-stone-200/80 flex items-center gap-3">
+          <div id="tree-stage-label" class="text-xs font-bold text-emerald-800 whitespace-nowrap">🌰 دانه گردو</div>
+          <div class="flex-1 h-4 bg-stone-200 rounded-full overflow-hidden border border-stone-300 p-0.5">
+            <div id="progress-bar-fill" class="h-full bg-gradient-to-l from-emerald-500 to-lime-400 rounded-full transition-all duration-500" style="width: 5%"></div>
+          </div>
+          <div id="hud-question-counter" class="text-xs font-extrabold text-stone-600 whitespace-nowrap">۱ / ۳۶</div>
+        </div>
+      </div>
+
+      <!-- Question Arena -->
+      <div class="garden-card rounded-3xl p-4 sm:p-6 md:p-7">
+        <!-- Mini Gardener & Growing Tree Row -->
+        <div class="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-stone-200/70">
+          <div class="flex items-center gap-2 text-xs md:text-sm font-bold text-emerald-900 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200">
+            <span id="feedback-avatar">👨‍🌾</span>
+            <span id="encourage-text">آماده‌ای؟ بریم جلو!</span>
+          </div>
+          <div id="tree-visual" class="w-16 h-16 md:w-20 md:h-20 flex-shrink-0 flex items-end justify-center"></div>
+        </div>
+
+        <!-- Dynamic Stage Content -->
+        <div id="stage-content" class="min-h-[250px] flex flex-col items-center justify-center"></div>
+
+        <!-- Feedback Banner -->
+        <div id="inline-feedback" class="mt-4 hidden rounded-2xl p-3 text-center font-bold text-sm md:text-base transition-all"></div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: STAGE TRANSITION ==================== -->
+    <section id="screen-transition" class="w-full max-w-lg garden-card rounded-3xl p-6 md:p-8 text-center hidden animate-pop">
+      <div id="trans-emoji" class="text-6xl mb-3">🌿</div>
+      <h2 id="trans-title" class="text-2xl md:text-3xl font-black text-emerald-900 mb-2">آفرین!</h2>
+      <p id="trans-desc" class="text-stone-600 text-sm md:text-base mb-5 leading-relaxed"></p>
+      <div id="trans-score-box" class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 mb-6 text-sm font-bold text-amber-900"></div>
+      <button onclick="proceedToNextStage()" class="game-btn w-full bg-gradient-to-b from-amber-400 to-amber-500 text-amber-950 font-black text-lg py-3.5 rounded-2xl border-b-4 border-amber-700">
+        رفتن به مرحله بعدی ←
+      </button>
+    </section>
+
+    <!-- ==================== SCREEN 4: FINAL CERTIFICATE ==================== -->
+    <section id="screen-result" class="w-full max-w-2xl garden-card rounded-3xl p-6 md:p-9 text-center hidden animate-pop border-4 border-amber-500">
+      <div class="inline-block bg-amber-100 text-amber-900 font-extrabold text-xs md:text-sm px-4 py-1 rounded-full mb-2 border border-amber-300">
+        🏆 لوح تقدیر افتخاری • باغبان کوچک کلمات
+      </div>
+      <div class="w-24 h-24 mx-auto my-2">
+        <svg viewBox="0 0 120 120" class="w-full h-full">
+          <rect x="48" y="64" width="24" height="46" rx="7" fill="#6D4C41" />
+          <circle cx="60" cy="46" r="34" fill="#2E7D32" />
+          <circle cx="38" cy="54" r="24" fill="#43A047" />
+          <circle cx="82" cy="54" r="24" fill="#388E3C" />
+          <circle cx="44" cy="42" r="6" fill="#FFD54F" />
+          <circle cx="75" cy="40" r="6" fill="#FFD54F" />
+          <circle cx="60" cy="58" r="6" fill="#FFB300" />
+        </svg>
+      </div>
+
+      <h2 class="text-2xl md:text-3xl font-black text-emerald-900 mb-2">
+        تبریک به <span id="cert-student-name" class="text-amber-700 underline decoration-amber-400">دانش‌آموز عزیز</span>!
+      </h2>
+      <p class="text-stone-600 text-sm md:text-base mb-5 leading-relaxed">
+        تو با موفقیت تمام ۶ مرحله املای «درس هفتم: کار نیک» را کامل کردی و مدال افتخاری
+        <strong class="text-emerald-800">«باغبان کوچک کلمات»</strong>
+        را دریافت نمودی!
+      </p>
+
+      <div class="grid grid-cols-3 gap-2 md:gap-4 mb-5">
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3">
+          <div id="cert-score" class="text-2xl md:text-3xl font-black text-amber-700">۰</div>
+          <div class="text-xs font-bold text-stone-600 mt-1">امتیاز کل</div>
+        </div>
+        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3">
+          <div id="cert-stars" class="text-2xl md:text-3xl font-black text-emerald-700">⭐⭐⭐</div>
+          <div class="text-xs font-bold text-stone-600 mt-1">ستاره‌های باغ</div>
+        </div>
+        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3">
+          <div id="cert-accuracy" class="text-2xl md:text-3xl font-black text-sky-700">۱۰۰٪</div>
+          <div class="text-xs font-bold text-stone-600 mt-1">دقت و پیشرفت</div>
+        </div>
+      </div>
+
+      <div class="bg-stone-50 border-2 border-stone-200 rounded-2xl p-4 mb-6 text-right">
+        <h3 class="font-extrabold text-sm text-stone-800 mb-2">📝 کلماتی که بهتر است بیشتر تمرین شوند:</h3>
+        <div id="practice-words-list" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 justify-center no-print">
+        <button onclick="window.print()" class="game-btn flex-1 bg-amber-400 hover:bg-amber-300 text-amber-950 font-black py-3 rounded-2xl border-b-4 border-amber-600">
+          🖨️ چاپ لوح تقدیر
+        </button>
+        <button onclick="restartGame()" class="game-btn flex-1 bg-gradient-to-b from-emerald-500 to-emerald-600 text-white font-black py-3 rounded-2xl border-b-4 border-emerald-800">
+          🔄 شروع دوباره بازی
+        </button>
+      </div>
+
+      <div class="mt-5 pt-3 border-t border-amber-200 flex items-center justify-between text-xs md:text-sm font-bold text-stone-600">
+        <span>فارسی سوم دبستان • کار نیک</span>
+        <span class="text-emerald-900 font-black">طراح: عارفه آقاعلی</span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Fixed Designer Footer (Always Visible on Every Screen) -->
+  <footer class="fixed bottom-0 left-0 right-0 z-30 bg-emerald-900/95 backdrop-blur text-amber-200 text-center py-2 px-3 text-xs md:text-sm font-extrabold border-t-2 border-amber-400/50 shadow-lg">
+    طراح: عارفه آقاعلی • بازی آموزشی املای درس هفتم فارسی سوم دبستان (کار نیک)
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. AUDIO ENGINE (Web Audio API)
+    // =========================================================================
+    let audioCtx = null;
+    let musicInterval = null;
+    let isMusicPlaying = false;
+    let noteIndex = 0;
+
+    const melodyNotes = [
+      523.25, 659.25, 783.99, 659.25,
+      587.33, 698.46, 880.00, 698.46,
+      523.25, 659.25, 783.99, 1046.50,
+      880.00, 783.99, 659.25, 587.33
+    ];
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playTone(freq, duration, type = 'sine', volume = 0.08) {
+      if (!audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(volume, audioCtx.currentTime + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration + 0.02);
+      } catch (e) {}
+    }
+
+    function startBackgroundMusic() {
+      initAudio();
+      if (isMusicPlaying) return;
+      isMusicPlaying = true;
+      updateMusicBtn();
+      musicInterval = setInterval(() => {
+        if (!isMusicPlaying) return;
+        const f = melodyNotes[noteIndex % melodyNotes.length];
+        playTone(f, 0.42, 'triangle', 0.03);
+        if (noteIndex % 4 === 0) playTone(f / 2, 0.85, 'sine', 0.02);
+        noteIndex++;
+      }, 480);
+    }
+
+    function stopBackgroundMusic() {
+      isMusicPlaying = false;
+      if (musicInterval) {
+        clearInterval(musicInterval);
+        musicInterval = null;
+      }
+      updateMusicBtn();
+    }
+
+    function toggleMusic() {
+      isMusicPlaying ? stopBackgroundMusic() : startBackgroundMusic();
+    }
+
+    function updateMusicBtn() {
+      const icon = document.getElementById('music-icon');
+      const btn = document.getElementById('music-toggle');
+      icon.textContent = isMusicPlaying ? '🔊' : '🔇';
+      btn.classList.toggle('bg-amber-400', isMusicPlaying);
+      btn.classList.toggle('bg-stone-300', !isMusicPlaying);
+    }
+
+    function sfxCorrect() {
+      initAudio();
+      playTone(587.33, 0.14, 'sine', 0.12);
+      setTimeout(() => playTone(880.00, 0.25, 'sine', 0.14), 85);
+    }
+
+    function sfxWrong() {
+      initAudio();
+      playTone(250, 0.16, 'sawtooth', 0.06);
+      setTimeout(() => playTone(200, 0.24, 'sawtooth', 0.06), 110);
+    }
+
+    function sfxStageWin() {
+      initAudio();
+      [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
+        setTimeout(() => playTone(n, 0.32, 'triangle', 0.13), i * 110);
+      });
+    }
+
+    // =========================================================================
+    // 2. GAME DATA (6 Stages - 36 Rich Questions from Lesson 7)
+    // =========================================================================
+    // Stage 1: Correct Spelling Choice (10 questions with accurate tashdid)
+    const stage1Questions = [
+      { word: 'دقّت', hint: 'توجه کامل در انجام کار', options: ['دغت', 'دقّت', 'دگت'] },
+      { word: 'تعجّب', hint: 'شگفت‌زده شدن', options: ['تعضّب', 'تئجّب', 'تعجّب'] },
+      { word: 'مدّتی', hint: 'یک بازه زمانی', options: ['مدّطی', 'مدّتی', 'مذّتی'] },
+      { word: 'تصمیم', hint: 'عزم و اراده برای انجام کاری', options: ['تصمصم', 'تصمیم', 'تسیم'] },
+      { word: 'باصفا', hint: 'جای خوش‌آب‌وهوا و دلنشین', options: ['باصفا', 'باسفا', 'باصطفا'] },
+      { word: 'معمولی', hint: 'ساده و همیشگی', options: ['معمونی', 'معموولی', 'معمولی'] },
+      { word: 'موضوع', hint: 'مطلبی که درباره آن صحبت می‌شود', options: ['موزوع', 'موضوع', 'موظوع'] },
+      { word: 'فصل', hint: 'هر یک از چهار بخش سال مثل بهار', options: ['فسل', 'فذل', 'فصل'] },
+      { word: 'قوی', hint: 'نیرومند و توانا', options: ['قوی', 'غوی', 'گوی'] },
+      { word: 'آفرین', hint: 'کلمه تشویق و تحسین', options: ['عافرین', 'آفرین', 'آفرن'] }
+    ];
+
+    // Stage 2: Missing Letter (6 questions - Full connected word shown on solve)
+    const stage2Questions = [
+      { display: 'فرمانـ…ـوا', answer: 'ر', fullWord: 'فرمانروا', choices: ['ر', 'و', 'ا'], hint: 'پادشاه و حاکم یک سرزمین' },
+      { display: 'گـ…ـدال', answer: 'و', fullWord: 'گودال', choices: ['و', 'ا'], hint: 'چاله‌ای که پیرمرد در زمین کند' },
+      { display: 'تکیـ…', answer: 'ه', fullWord: 'تکیه', choices: ['ه', 'ح'], hint: 'پیرمرد به بیلش … داد' },
+      { display: 'جـ…ـانان', answer: 'و', fullWord: 'جوانان', choices: ['و', 'ا'], hint: 'مخالف پیرمردان' },
+      { display: 'نارا…ت', answer: 'ح', fullWord: 'ناراحت', choices: ['ح', 'ه'], hint: 'غمگین و اندوهگین' },
+      { display: 'بـ…ـار', answer: 'ه', fullWord: 'بهار', choices: ['ه', 'ح'], hint: 'فصلی که درختان سبز می‌شوند' }
+    ];
+
+    // Stage 3: Garden of Poems (6 questions)
+    const stage3Questions = [
+      {
+        line1: 'اندر آن دشت، پیرمردی دید',
+        line2Prefix: 'که گذشته است عمر او، زِ ',
+        line2Suffix: '',
+        answer: 'نَوَد',
+        choices: ['نَوَد', 'نودّ', 'نَوظ']
+      },
+      {
+        line1Prefix: 'دانهٔ ',
+        line1Suffix: ' در زمین می‌کاشت',
+        isLine1Blank: true,
+        line2Prefix: 'که به فصل بهار، سبز شود',
+        answer: 'جوز',
+        choices: ['جوز', 'جوض', 'جوذ']
+      },
+      {
+        line1: 'جوز، ده سال عمر می‌خواهد',
+        line2Prefix: 'که ',
+        line2Suffix: ' گردد و به بار آید',
+        answer: 'قوی',
+        choices: ['قوی', 'غوی', 'قُبی']
+      },
+      {
+        line1: 'دیگران کاشتند و ما خوردیم',
+        line2Prefix: 'ما بکاریم و دیگران ',
+        line2Suffix: '',
+        answer: 'بخورند',
+        choices: ['بخورند', 'بخرند', 'بخوراند']
+      },
+      {
+        isSingleLine: true,
+        line1Prefix: 'پیرمرد با ',
+        line1Suffix: ' ، گودالی در زمین می‌کَند.',
+        answer: 'دقّت',
+        choices: ['دقّت', 'دغّت', 'دگّت']
+      },
+      {
+        isSingleLine: true,
+        line1Prefix: 'فرمانروا ',
+        line1Suffix: ' آن‌جا ایستاد و کار کردن پیرمرد را نگاه کرد.',
+        answer: 'مدّتی',
+        choices: ['مدّتی', 'مدّطی', 'مذّتی']
+      }
+    ];
+
+    // Stage 4: Spelling Detective (5 questions)
+    const stage4Questions = [
+      { sentence: 'فرمانروا تصمیم گرفت به شهرهای مختلف برود و زندگی مردم را از نزدیگ ببیند.', wrongWord: 'نزدیگ', correctWord: 'نزدیک' },
+      { sentence: 'لباسی معموولی پوشید تا کسی او را نشناسد.', wrongWord: 'معموولی', correctWord: 'معمولی' },
+      { sentence: 'به به! عجب روستایی! چه میوه‌هایی! چه جای باسفایی!', wrongWord: 'باسفایی!', correctWord: 'باصفایی!' },
+      { sentence: 'فرمانروا با تعضّب از پیرمرد پرسید: از این همه کار خسته نمی‌شوی؟', wrongWord: 'تعضّب', correctWord: 'تعجّب' },
+      { sentence: 'پیرمرد به بیلش تکیح داد و گفت: شما درست می‌گویید.', wrongWord: 'تکیح', correctWord: 'تکیه' }
+    ];
+
+    // Stage 5: Sentence Ordering (5 questions)
+    const stage5Questions = [
+      {
+        chunks: ['می‌کاشت', 'در زمین', 'دانهٔ جوز', 'پیرمرد'],
+        answer: ['پیرمرد', 'دانهٔ جوز', 'در زمین', 'می‌کاشت']
+      },
+      {
+        chunks: ['به فکر', 'با شنیدن', 'فرو رفت', 'فرمانروا', 'این جمله'],
+        answer: ['فرمانروا', 'با شنیدن', 'این جمله', 'به فکر', 'فرو رفت']
+      },
+      {
+        chunks: ['ناراحت', 'آیا تو', 'نیستی؟', 'از این موضوع'],
+        answer: ['آیا تو', 'از این موضوع', 'ناراحت', 'نیستی؟']
+      },
+      {
+        chunks: ['با دقّت', 'گودالی', 'در زمین', 'می‌کَند', 'پیرمرد'],
+        answer: ['پیرمرد', 'با دقّت', 'گودالی', 'در زمین', 'می‌کَند']
+      },
+      {
+        chunks: ['می‌خوردیم', 'دیگران', 'کاشتند', 'و ما'],
+        answer: ['دیگران', 'کاشتند', 'و ما', 'می‌خوردیم']
+      }
+    ];
+
+    // Stage 6: Word Weaver (4 questions)
+    const stage6Questions = [
+      { word: 'سرسبز', hint: 'پر از سبزه و درخت' },
+      { word: 'تصمیم', hint: 'اراده و عزم برای کاری' },
+      { word: 'فرمانروا', hint: 'حاکم و پادشاه سرزمین' },
+      { word: 'میوه', hint: 'محصول خوشمزه درختان باغ' }
+    ];
+
+    const stageBank = {
+      1: stage1Questions,
+      2: stage2Questions,
+      3: stage3Questions,
+      4: stage4Questions,
+      5: stage5Questions,
+      6: stage6Questions
+    };
+    const totalQuestionsCount = Object.values(stageBank).reduce((sum, arr) => sum + arr.length, 0);
+
+    const stageMeta = {
+      1: { title: 'کدام املا درست است؟', sub: 'انتخاب گزینه صحیح با رعایت تشدید و هم‌آوا', emoji: '🌰' },
+      2: { title: 'گردوهای گمشده', sub: 'حرف جاافتاده را انتخاب کن تا کلمه کامل شود', emoji: '🧩' },
+      3: { title: 'باغ شعرهای کار نیک', sub: 'کلمه گمشده در ابیات و جملات درس را پیدا کن', emoji: '📜' },
+      4: { title: 'کارآگاه املا', sub: 'روی تنها کلمه غلط در جمله کلیک کن', emoji: '🔍' },
+      5: { title: 'مرتب کردن جمله', sub: 'کارت‌های کلمه را به ترتیب درست بچین', emoji: '🗂️' },
+      6: { title: 'بافنده کلمات', sub: 'کارت‌های حروف را برای ساخت کلمه کنار هم بگذار', emoji: '🧵' }
+    };
+
+    // =========================================================================
+    // 3. STATE & HELPERS
+    // =========================================================================
+    let studentName = '';
+    let currentStage = 1;
+    let stageQIndex = 0;
+    let globalQIndex = 0;
+    let score = 0;
+    let hearts = 3;
+    let streak = 0;
+    let correctCount = 0;
+    let mistakeCount = 0;
+    let wordsToPractice = new Set();
+    let isLocked = false;
+
+    // Stage 5 (Sentence Order) state
+    let sentencePool = [];
+    let sentenceSelected = [];
+
+    // Stage 6 (Word Weaver) state
+    let weaverSelected = [];
+    let weaverPool = [];
+
+    const toPersianDigits = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function createFallingLeaves() {
+      const container = document.getElementById('ambient-layer');
+      const colors = ['#66BB6A', '#81C784', '#FFB300', '#A5D6A7'];
+      for (let i = 0; i < 9; i++) {
+        const leaf = document.createElement('div');
+        leaf.className = 'leaf-particle';
+        leaf.style.left = `${Math.random() * 100}vw`;
+        leaf.style.animationDuration = `${9 + Math.random() * 10}s`;
+        leaf.style.animationDelay = `${-Math.random() * 14}s`;
+        const size = 14 + Math.random() * 12;
+        leaf.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><path fill="${colors[i % colors.length]}" d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z"/></svg>`;
+        container.appendChild(leaf);
+      }
+    }
+
+    function updateTreeVisual() {
+      const pct = Math.round((globalQIndex / totalQuestionsCount) * 100);
+      const label = document.getElementById('tree-stage-label');
+      const box = document.getElementById('tree-visual');
+
+      if (pct < 20) {
+        label.textContent = '🌰 دانه گردو';
+        box.innerHTML = `<svg viewBox="0 0 80 80" class="w-full h-full"><ellipse cx="40" cy="68" rx="28" ry="8" fill="#6D4C41"/><ellipse cx="40" cy="59" rx="10" ry="8" fill="#A1662F"/><path d="M40 51 Q36 45 40 41" stroke="#43A047" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+      } else if (pct < 45) {
+        label.textContent = '🌱 جوانه گردو';
+        box.innerHTML = `<svg viewBox="0 0 80 80" class="w-full h-full"><ellipse cx="40" cy="70" rx="28" ry="7" fill="#6D4C41"/><line x1="40" y1="68" x2="40" y2="38" stroke="#4CAF50" stroke-width="4" stroke-linecap="round"/><ellipse cx="30" cy="42" rx="10" ry="6" fill="#66BB6A" transform="rotate(-25 30 42)"/><ellipse cx="50" cy="38" rx="10" ry="6" fill="#43A047" transform="rotate(25 50 38)"/></svg>`;
+      } else if (pct < 75) {
+        label.textContent = '🌿 نهال سرسبز';
+        box.innerHTML = `<svg viewBox="0 0 80 80" class="w-full h-full"><ellipse cx="40" cy="72" rx="30" ry="6" fill="#5D4037"/><rect x="36" y="42" width="8" height="30" rx="3" fill="#795548"/><circle cx="40" cy="34" r="18" fill="#43A047"/><circle cx="28" cy="38" r="12" fill="#66BB6A"/><circle cx="52" cy="38" r="12" fill="#388E3C"/></svg>`;
+      } else {
+        label.textContent = '🌳 درخت پر از گردو';
+        box.innerHTML = `<svg viewBox="0 0 80 80" class="w-full h-full"><ellipse cx="40" cy="73" rx="32" ry="6" fill="#4E342E"/><rect x="33" y="40" width="14" height="34" rx="4" fill="#6D4C41"/><circle cx="40" cy="28" r="22" fill="#2E7D32"/><circle cx="24" cy="34" r="15" fill="#43A047"/><circle cx="56" cy="34" r="15" fill="#388E3C"/><circle cx="32" cy="24" r="4" fill="#FFD54F"/><circle cx="48" cy="22" r="4" fill="#FFB300"/><circle cx="40" cy="36" r="4" fill="#FFCA28"/></svg>`;
+      }
+    }
+
+    function updateHUD() {
+      const meta = stageMeta[currentStage];
+      document.getElementById('stage-badge').textContent = toPersianDigits(currentStage);
+      document.getElementById('stage-title').textContent = meta.title;
+      document.getElementById('stage-subtitle').textContent = meta.sub;
+      document.getElementById('hud-score').textContent = toPersianDigits(score);
+      document.getElementById('hud-streak').textContent = toPersianDigits(streak);
+      document.getElementById('hud-hearts').textContent = '❤️'.repeat(hearts) + '🤍'.repeat(Math.max(0, 3 - hearts));
+      const pct = Math.min(100, Math.round((globalQIndex / totalQuestionsCount) * 100));
+      document.getElementById('progress-bar-fill').style.width = `${Math.max(5, pct)}%`;
+      document.getElementById('hud-question-counter').textContent = `${toPersianDigits(Math.min(globalQIndex + 1, totalQuestionsCount))} / ${toPersianDigits(totalQuestionsCount)}`;
+      updateTreeVisual();
+    }
+
+    function showFeedback(isCorrect, message) {
+      const box = document.getElementById('inline-feedback');
+      const encourage = document.getElementById('encourage-text');
+      const avatar = document.getElementById('feedback-avatar');
+      box.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'border-2', 'border-emerald-400', 'bg-rose-100', 'text-rose-900', 'border-rose-400');
+
+      if (isCorrect) {
+        box.classList.add('bg-emerald-100', 'text-emerald-900', 'border-2', 'border-emerald-400');
+        avatar.textContent = '🥳';
+        encourage.textContent = `آفرین ${studentName}! عالی بود 🌟`;
+      } else {
+        box.classList.add('bg-rose-100', 'text-rose-900', 'border-2', 'border-rose-400');
+        avatar.textContent = '🤔';
+        encourage.textContent = `${studentName} جان، دوباره دقت کن!`;
+      }
+      box.textContent = message;
+    }
+
+    function hideFeedback() {
+      document.getElementById('inline-feedback').classList.add('hidden');
+    }
+
+    function switchScreen(id) {
+      ['screen-welcome', 'screen-game', 'screen-transition', 'screen-result'].forEach(s => {
+        document.getElementById(s).classList.add('hidden');
+      });
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function launchConfetti(count = 75) {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#4CAF50', '#FFB300', '#29B6F6', '#EF5350', '#AB47BC', '#FFCA28'];
+      const pieces = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: -15 - Math.random() * 120,
+        w: 7 + Math.random() * 7,
+        h: 5 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 4,
+        vy: 2.5 + Math.random() * 3.5,
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 10
+      }));
+      let f = 0;
+      (function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        if (++f < 110) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      })();
+    }
+
+    // =========================================================================
+    // 4. GAME FLOW
+    // =========================================================================
+    function startGame() {
+      const inp = document.getElementById('student-name-input');
+      const err = document.getElementById('name-error');
+      const val = inp.value.trim();
+      if (!val) {
+        err.classList.remove('hidden');
+        inp.classList.add('animate-shake');
+        setTimeout(() => inp.classList.remove('animate-shake'), 380);
+        return;
+      }
+      err.classList.add('hidden');
+      studentName = val;
+      const badge = document.getElementById('header-student-name');
+      badge.textContent = `👤 ${studentName}`;
+      badge.classList.remove('hidden');
+
+      currentStage = 1;
+      stageQIndex = 0;
+      globalQIndex = 0;
+      score = 0;
+      hearts = 3;
+      streak = 0;
+      correctCount = 0;
+      mistakeCount = 0;
+      wordsToPractice = new Set();
+
+      startBackgroundMusic();
+      switchScreen('screen-game');
+      renderCurrentQuestion();
+    }
+
+    function restartGame() {
+      switchScreen('screen-welcome');
+    }
+
+    function handleCorrect(points, msg) {
+      if (isLocked) return;
+      isLocked = true;
+      streak++;
+      correctCount++;
+      const bonus = streak >= 3 ? 5 : 0;
+      score += points + bonus;
+      sfxCorrect();
+      launchConfetti(32);
+      showFeedback(true, `${msg} (+${toPersianDigits(points + bonus)} امتیاز)`);
+      updateHUD();
+      setTimeout(() => {
+        isLocked = false;
+        advanceQuestion();
+      }, 1350);
+    }
+
+    function handleWrong(targetWord, msg) {
+      streak = 0;
+      mistakeCount++;
+      wordsToPractice.add(targetWord);
+      if (hearts > 1) hearts--;
+      sfxWrong();
+      showFeedback(false, msg);
+      updateHUD();
+    }
+
+    function advanceQuestion() {
+      hideFeedback();
+      stageQIndex++;
+      globalQIndex++;
+      if (stageQIndex >= stageBank[currentStage].length) {
+        if (currentStage < 6) {
+          sfxStageWin();
+          launchConfetti(80);
+          showTransition();
+        } else {
+          sfxStageWin();
+          launchConfetti(125);
+          showResult();
+        }
+      } else {
+        renderCurrentQuestion();
+      }
+    }
+
+    function showTransition() {
+      const next = currentStage + 1;
+      document.getElementById('trans-emoji').textContent = stageMeta[next].emoji;
+      document.getElementById('trans-title').textContent = `آفرین ${studentName}! مرحله ${toPersianDigits(currentStage)} کامل شد 🎉`;
+      document.getElementById('trans-desc').textContent = `درخت گردوی تو رشد کرد! مرحله بعدی: «${stageMeta[next].title}»`;
+      document.getElementById('trans-score-box').textContent = `⭐ امتیاز تا اینجا: ${toPersianDigits(score)} | 🔥 رکورد: ${toPersianDigits(streak)}`;
+      switchScreen('screen-transition');
+    }
+
+    function proceedToNextStage() {
+      currentStage++;
+      stageQIndex = 0;
+      hearts = 3;
+      switchScreen('screen-game');
+      renderCurrentQuestion();
+    }
+
+    function showResult() {
+      const total = correctCount + mistakeCount;
+      const acc = total > 0 ? Math.round((correctCount / total) * 100) : 100;
+      document.getElementById('cert-student-name').textContent = studentName;
+      document.getElementById('cert-score').textContent = toPersianDigits(score);
+      document.getElementById('cert-accuracy').textContent = `${toPersianDigits(acc)}٪`;
+      document.getElementById('cert-stars').textContent = acc >= 85 ? '⭐⭐⭐' : acc >= 60 ? '⭐⭐' : '⭐';
+
+      const list = document.getElementById('practice-words-list');
+      list.innerHTML = '';
+      if (wordsToPractice.size === 0) {
+        list.innerHTML = '<span class="text-emerald-700 font-extrabold text-sm">✨ فوق‌العاده! همه کلمات و جملات را بدون غلط حل کردی!</span>';
+      } else {
+        wordsToPractice.forEach(w => {
+          const span = document.createElement('span');
+          span.className = 'bg-amber-100 border border-amber-400 text-amber-900 font-extrabold px-3 py-1 rounded-xl text-sm';
+          span.textContent = w;
+          list.appendChild(span);
+        });
+      }
+      switchScreen('screen-result');
+    }
+
+    // =========================================================================
+    // 5. STAGE RENDERERS
+    // =========================================================================
+    function renderCurrentQuestion() {
+      updateHUD();
+      hideFeedback();
+      const box = document.getElementById('stage-content');
+      const q = stageBank[currentStage][stageQIndex];
+
+      if (currentStage === 1) renderStage1(box, q);
+      else if (currentStage === 2) renderStage2(box, q);
+      else if (currentStage === 3) renderStage3(box, q);
+      else if (currentStage === 4) renderStage4(box, q);
+      else if (currentStage === 5) renderStage5(box, q);
+      else if (currentStage === 6) renderStage6(box, q);
+    }
+
+    // --- Stage 1: Correct Spelling ---
+    function renderStage1(box, q) {
+      box.innerHTML = `
+        <div class="text-center mb-5">
+          <div class="inline-block bg-amber-100 text-amber-900 text-xs md:text-sm font-bold px-4 py-1.5 rounded-full mb-3 border border-amber-300">
+            💡 راهنما: ${q.hint}
+          </div>
+          <h3 class="text-xl md:text-2xl font-black text-stone-800">کدام املا درست است؟</h3>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full max-w-xl">
+          ${q.options.map(opt => `
+            <button onclick="checkStage1('${opt}', '${q.word}', this)" class="game-btn bg-white hover:bg-emerald-50 border-2 border-emerald-500/60 text-emerald-950 font-black text-2xl py-5 px-4 rounded-2xl">
+              ${opt}
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function checkStage1(sel, cor, btn) {
+      if (isLocked) return;
+      if (sel === cor) {
+        btn.classList.add('bg-emerald-500', 'text-white', 'border-emerald-700');
+        handleCorrect(20, `آفرین! املای «${cor}» کاملاً درست است.`);
+      } else {
+        btn.classList.add('animate-shake', 'bg-rose-100', 'border-rose-400', 'text-rose-800');
+        btn.disabled = true;
+        handleWrong(cor, `«${sel}» غلط املایی دارد. گزینه درست را پیدا کن!`);
+      }
+    }
+
+    // --- Stage 2: Missing Letter (Shows FULL CONNECTED WORD when solved!) ---
+    function renderStage2(box, q) {
+      box.innerHTML = `
+        <div class="text-center mb-5">
+          <div class="inline-block bg-sky-100 text-sky-900 text-xs md:text-sm font-bold px-4 py-1.5 rounded-full mb-3 border border-sky-300">
+            💡 راهنما: ${q.hint}
+          </div>
+          <div id="connected-word-box" class="bg-amber-50 border-2 border-amber-400 rounded-2xl px-8 py-4 text-3xl md:text-5xl font-black text-emerald-900 inline-block shadow-inner transition-all duration-300">
+            ${q.display}
+          </div>
+        </div>
+        <div class="flex flex-wrap justify-center gap-3 w-full max-w-md">
+          ${q.choices.map(ch => `
+            <button onclick="checkStage2('${ch}', '${q.answer}', '${q.fullWord}', this)" class="game-btn bg-white hover:bg-amber-50 border-2 border-amber-500 text-amber-950 font-black text-2xl min-w-[82px] py-3.5 px-5 rounded-2xl">
+              ${ch}
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function checkStage2(ch, ans, fullWord, btn) {
+      if (isLocked) return;
+      if (ch === ans) {
+        const displayBox = document.getElementById('connected-word-box');
+        displayBox.textContent = fullWord;
+        displayBox.classList.remove('bg-amber-50', 'border-amber-400');
+        displayBox.classList.add('bg-emerald-100', 'border-emerald-600', 'scale-105');
+        btn.classList.add('bg-emerald-500', 'text-white', 'border-emerald-700');
+        handleCorrect(25, `عالی! کلمه کامل شد: «${fullWord}»`);
+      } else {
+        btn.classList.add('animate-shake', 'bg-rose-100', 'border-rose-400', 'text-rose-800');
+        btn.disabled = true;
+        handleWrong(fullWord, `این حرف درست نیست! دوباره امتحان کن.`);
+      }
+    }
+
+    // --- Stage 3: Garden of Poems ---
+    function renderStage3(box, q) {
+      let bodyHTML = '';
+      if (q.isSingleLine) {
+        bodyHTML = `<p class="text-lg md:text-2xl font-extrabold text-emerald-950 leading-loose">${q.line1Prefix}<span id="poem-slot" class="inline-block bg-purple-100 text-purple-800 border-b-4 border-purple-500 px-3 rounded-lg mx-1">…</span>${q.line1Suffix}</p>`;
+      } else {
+        const line1HTML = q.isLine1Blank
+          ? `${q.line1Prefix}<span id="poem-slot" class="inline-block bg-purple-100 text-purple-800 border-b-4 border-purple-500 px-3 rounded-lg mx-1">…</span>${q.line1Suffix}`
+          : q.line1;
+        const line2HTML = q.isLine1Blank
+          ? q.line2Prefix
+          : `${q.line2Prefix}<span id="poem-slot" class="inline-block bg-purple-100 text-purple-800 border-b-4 border-purple-500 px-3 rounded-lg mx-1">…</span>${q.line2Suffix}`;
+        bodyHTML = `
+          <p class="text-lg md:text-2xl font-extrabold text-emerald-950 mb-3 leading-loose">${line1HTML}</p>
+          <p class="text-lg md:text-2xl font-extrabold text-emerald-950 leading-loose">${line2HTML}</p>
+        `;
+      }
+
+      box.innerHTML = `
+        <div class="w-full max-w-xl text-center">
+          <div class="inline-block bg-purple-100 text-purple-900 text-xs md:text-sm font-bold px-4 py-1.5 rounded-full mb-3 border border-purple-300">
+            📜 جای خالی را با املای درست کامل کن
+          </div>
+          <div class="bg-amber-50/90 border-2 border-purple-300 rounded-2xl p-5 md:p-6 mb-5 shadow-inner">
+            ${bodyHTML}
+          </div>
+          <div class="flex flex-wrap justify-center gap-3">
+            ${q.choices.map(opt => `
+              <button onclick="checkStage3('${opt}', '${q.answer}', this)" class="game-btn bg-white hover:bg-purple-50 border-2 border-purple-500 text-purple-950 font-black text-xl px-6 py-3 rounded-2xl">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function checkStage3(sel, ans, btn) {
+      if (isLocked) return;
+      if (sel === ans) {
+        const slot = document.getElementById('poem-slot');
+        if (slot) {
+          slot.textContent = ans;
+          slot.classList.remove('bg-purple-100', 'text-purple-800', 'border-purple-500');
+          slot.classList.add('bg-emerald-200', 'text-emerald-900', 'border-emerald-600');
+        }
+        btn.classList.add('bg-emerald-500', 'text-white', 'border-emerald-700');
+        handleCorrect(25, `هورا! عبارت با «${ans}» کامل شد.`);
+      } else {
+        btn.classList.add('animate-shake', 'bg-rose-100', 'border-rose-400', 'text-rose-800');
+        btn.disabled = true;
+        handleWrong(ans, `املای درست «${sel}» نیست!`);
+      }
+    }
+
+    // --- Stage 4: Spelling Detective ---
+    function renderStage4(box, q) {
+      const words = q.sentence.split(' ');
+      box.innerHTML = `
+        <div class="text-center w-full max-w-xl">
+          <div class="inline-block bg-rose-100 text-rose-900 text-xs md:text-sm font-bold px-4 py-1.5 rounded-full mb-4 border border-rose-300">
+            🔍 روی تنها کلمه‌ای که غلط املایی دارد کلیک کن!
+          </div>
+          <div class="bg-white border-2 border-stone-300 rounded-2xl p-5 md:p-6 text-xl md:text-2xl font-bold leading-loose shadow-inner">
+            ${words.map(w => `
+              <span class="sentence-word" onclick="checkStage4(this, '${w}', '${q.wrongWord}', '${q.correctWord}')">${w}</span>
+            `).join(' ')}
+          </div>
+        </div>
+      `;
+    }
+
+    function checkStage4(el, clicked, wrongWord, correctWord) {
+      if (isLocked) return;
+      if (clicked === wrongWord) {
+        el.classList.add('wrong-found');
+        handleCorrect(30, `تیزبین! غلط «${wrongWord}» بود و شکل درست آن «${correctWord}» است.`);
+      } else {
+        el.classList.add('animate-shake');
+        setTimeout(() => el.classList.remove('animate-shake'), 350);
+        handleWrong(correctWord, `«${clicked}» درست است! کلمه غلط را پیدا کن.`);
+      }
+    }
+
+    // --- Stage 5: Sentence Ordering (NEW!) ---
+    function renderStage5(box, q) {
+      sentenceSelected = [];
+      sentencePool = shuffle(q.chunks.map((text, idx) => ({ id: idx, text, used: false })));
+      drawSentenceUI(box, q);
+    }
+
+    function drawSentenceUI(box, q) {
+      box.innerHTML = `
+        <div class="text-center w-full max-w-2xl">
+          <div class="inline-block bg-teal-100 text-teal-900 text-xs md:text-sm font-bold px-4 py-1.5 rounded-full mb-3 border border-teal-300">
+            🗂️ کلمات زیر را به ترتیب درست بچین (برای برگرداندن روی کارت بالایی کلیک کن)
+          </div>
+
+          <div id="sentence-dropzone" class="min-h-[78px] bg-amber-50 border-2 border-dashed border-teal-500 rounded-2xl p-3 mb-5 flex flex-wrap items-center justify-center gap-2">
+            ${sentenceSelected.length === 0
+              ? '<span class="text-stone-400 text-sm md:text-base font-bold">روی کارت‌های پایین به ترتیب کلیک کن...</span>'
+              : sentenceSelected.map((item, pos) => `
+                  <button onclick="removeSentenceChunk(${pos})" class="game-btn bg-teal-600 hover:bg-teal-500 text-white font-bold text-base md:text-lg px-4 py-2 rounded-xl">
+                    ${item.text}
+                  </button>
+                `).join('')
+            }
+          </div>
+
+          <div class="flex flex-wrap justify-center gap-2.5 mb-5">
+            ${sentencePool.map(item => `
+              <button
+                ${item.used ? 'disabled' : ''}
+                onclick="pickSentenceChunk(${item.id})"
+                class="game-btn px-4 py-2.5 rounded-xl font-bold text-base md:text-lg border-2 transition ${item.used ? 'bg-stone-200 border-stone-300 text-stone-400 opacity-50' : 'bg-white hover:bg-teal-50 border-teal-500 text-teal-950'}"
+              >
+                ${item.text}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="flex gap-3 justify-center max-w-md mx-auto">
+            <button onclick="resetSentence()" class="game-btn bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold px-4 py-2.5 rounded-2xl text-sm">
+              ↺ چیدن دوباره
+            </button>
+            <button onclick="checkSentenceOrder()" class="game-btn flex-1 bg-gradient-to-b from-emerald-500 to-emerald-600 text-white font-black py-2.5 px-6 rounded-2xl border-b-4 border-emerald-800 text-base md:text-lg">
+              بررسی جمله ✓
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function pickSentenceChunk(id) {
+      if (isLocked) return;
+      const item = sentencePool.find(x => x.id === id);
+      if (!item || item.used) return;
+      item.used = true;
+      sentenceSelected.push(item);
+      drawSentenceUI(document.getElementById('stage-content'), stageBank[5][stageQIndex]);
+    }
+
+    function removeSentenceChunk(pos) {
+      if (isLocked) return;
+      const removed = sentenceSelected.splice(pos, 1)[0];
+      const poolItem = sentencePool.find(x => x.id === removed.id);
+      if (poolItem) poolItem.used = false;
+      drawSentenceUI(document.getElementById('stage-content'), stageBank[5][stageQIndex]);
+    }
+
+    function resetSentence() {
+      if (isLocked) return;
+      sentenceSelected = [];
+      sentencePool.forEach(x => x.used = false);
+      drawSentenceUI(document.getElementById('stage-content'), stageBank[5][stageQIndex]);
+    }
+
+    function checkSentenceOrder() {
+      if (isLocked) return;
+      const q = stageBank[5][stageQIndex];
+      const userArr = sentenceSelected.map(x => x.text);
+      if (userArr.length < q.answer.length) {
+        showFeedback(false, 'لطفاً همه کارت‌ها را داخل کادر بالا قرار بده!');
+        return;
+      }
+      const isMatch = userArr.every((w, i) => w === q.answer[i]);
+      if (isMatch) {
+        const dz = document.getElementById('sentence-dropzone');
+        dz.classList.remove('bg-amber-50', 'border-teal-500', 'border-dashed');
+        dz.classList.add('bg-emerald-100', 'border-emerald-600');
+        handleCorrect(35, `آفرین! جمله کاملاً درست مرتب شد 🌟`);
+      } else {
+        handleWrong(q.answer.join(' '), 'ترتیب کلمات درست نیست! دوباره تلاش کن.');
+      }
+    }
+
+    // --- Stage 6: Word Weaver (Scrambled letters to full connected word) ---
+    function renderStage6(box, q) {
+      weaverSelected = [];
+      weaverPool = shuffle(q.word.split('').map((ch, idx) => ({ id: idx, ch, used: false })));
+      drawWeaverUI(box, q);
+    }
+
+    function drawWeaverUI(box, q) {
+      const builtWord = weaverSelected.map(item => item.ch).join('');
+      box.innerHTML = `
+        <div class="text-center w-full max-w-lg">
+          <div class="inline-block bg-sky-100 text-sky-900 text-xs md:text-sm font-bold px-4 py-1.5 rounded-full mb-3 border border-sky-300">
+            💡 راهنما: ${q.hint}
+          </div>
+
+          <div id="weaver-preview" class="min-h-[68px] bg-amber-50 border-2 border-dashed border-amber-500 rounded-2xl px-6 py-3 mb-5 flex items-center justify-center text-3xl md:text-4xl font-black text-emerald-900 tracking-normal">
+            ${builtWord || '<span class="text-stone-400 text-lg font-bold">روی حروف زیر به ترتیب کلیک کن...</span>'}
+          </div>
+
+          <div class="flex flex-wrap justify-center gap-2.5 mb-5">
+            ${weaverPool.map(item => `
+              <button
+                ${item.used ? 'disabled' : ''}
+                onclick="pickWeaverLetter(${item.id})"
+                class="game-btn w-14 h-14 md:w-16 md:h-16 rounded-2xl font-black text-2xl border-2 transition ${item.used ? 'bg-stone-200 border-stone-300 text-stone-400 opacity-50' : 'bg-white hover:bg-sky-50 border-sky-500 text-sky-950'}"
+              >
+                ${item.ch}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="flex gap-3 justify-center">
+            <button onclick="resetWeaver()" class="game-btn bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold px-4 py-2.5 rounded-2xl text-sm">
+              ↺ پاک کردن
+            </button>
+            <button onclick="checkWeaver('${q.word}')" class="game-btn flex-1 bg-gradient-to-b from-emerald-500 to-emerald-600 text-white font-black py-2.5 px-6 rounded-2xl border-b-4 border-emerald-800 text-base md:text-lg">
+              بررسی کلمه ✓
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function pickWeaverLetter(id) {
+      if (isLocked) return;
+      const item = weaverPool.find(x => x.id === id);
+      if (!item || item.used) return;
+      item.used = true;
+      weaverSelected.push(item);
+      drawWeaverUI(document.getElementById('stage-content'), stageBank[6][stageQIndex]);
+    }
+
+    function resetWeaver() {
+      if (isLocked) return;
+      weaverSelected = [];
+      weaverPool.forEach(x => x.used = false);
+      drawWeaverUI(document.getElementById('stage-content'), stageBank[6][stageQIndex]);
+    }
+
+    function checkWeaver(targetWord) {
+      if (isLocked) return;
+      const built = weaverSelected.map(x => x.ch).join('');
+      if (!built) return;
+      if (built === targetWord) {
+        const preview = document.getElementById('weaver-preview');
+        preview.classList.remove('bg-amber-50', 'border-amber-500', 'border-dashed');
+        preview.classList.add('bg-emerald-100', 'border-emerald-600');
+        handleCorrect(35, `فوق‌العاده! کلمه «${targetWord}» را دقیق ساختی 🌟`);
+      } else {
+        handleWrong(targetWord, 'ترتیب حروف درست نیست. دوباره تلاش کن!');
+        setTimeout(() => resetWeaver(), 600);
+      }
+    }
+
+    window.onload = function () {
+      createFallingLeaves();
+    };
+  </script>
+</body>
+</html>
